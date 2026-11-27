@@ -20,10 +20,15 @@ function getQuartzVersion(): string {
 export interface FooterOptions {
   links: Record<string, string>;
   /**
-   * Extra text shown in the footer, below the "Created with Quartz" line. HTML is allowed
+   * Extra text shown in the footer, below the main line. HTML is allowed
    * (e.g. `'Licensed under <a href="/license">CC BY 4.0</a>'`).
    */
   message?: string;
+  /**
+   * Replaces the "Created with Quartz" line. HTML is allowed, and {year}
+   * is replaced by the current year. When not set, the original line is shown.
+   */
+  tagline?: string;
 }
 
 export default ((opts?: FooterOptions) => {
@@ -32,13 +37,18 @@ export default ((opts?: FooterOptions) => {
   const Footer: QuartzComponent = ({ displayClass, cfg }: QuartzComponentProps) => {
     const year = new Date().getFullYear();
     const links = opts?.links ?? [];
+    const tagline = opts?.tagline?.replace(/\{year\}/g, String(year));
     return (
       <footer class={`${displayClass ?? ""}`}>
-        <p>
-          {i18n(cfg?.locale ?? "en-US").components.footer.createdWith}{" "}
-          <a href="https://quartz.jzhao.xyz/">Quartz{version ? ` v${version}` : ""}</a> &copy;{" "}
-          {year}
-        </p>
+        {tagline ? (
+          <p class="footer-tagline" dangerouslySetInnerHTML={{ __html: tagline }} />
+        ) : (
+          <p>
+            {i18n(cfg?.locale ?? "en-US").components.footer.createdWith}{" "}
+            <a href="https://quartz.jzhao.xyz/">Quartz{version ? ` v${version}` : ""}</a> &copy;{" "}
+            {year}
+          </p>
+        )}
         {opts?.message ? (
           <p class="footer-message" dangerouslySetInnerHTML={{ __html: opts.message }} />
         ) : null}
